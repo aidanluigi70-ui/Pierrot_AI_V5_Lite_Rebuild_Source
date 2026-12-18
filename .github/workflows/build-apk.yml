@@ -1,0 +1,44 @@
+
+name: Build Pierrot APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Pierrot_AI_V5_Lite_Rebuild_Source.zip'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android tools
+        uses: android-actions/setup-android@v3
+
+      - name: Extract source
+        run: |
+          unzip -q Pierrot_AI_V5_Lite_Rebuild_Source.zip
+          cd Pierrot_AI_V5_Lite_Rebuild
+          echo "PROJECT_DIR=$PWD" >> $GITHUB_ENV
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: |
+          cd "$PROJECT_DIR"
+          gradle --no-daemon assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pierrot-AI-V5-Lite
+          path: Pierrot_AI_V5_Lite_Rebuild/app/build/outputs/apk/debug/app-debug.apk
